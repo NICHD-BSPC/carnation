@@ -13,6 +13,14 @@ and discuss some associated details and requirements.
 
 `carnation` supports two forms of nested list objects: a raw and a native form.
 
+- *Raw object*: This is a simplified object that users can build programmatically. After
+  loading into `carnation`, this is converted into the native format after some
+  pre-processing and validation steps.
+
+- *Native object*: This is a pre-processed version of a raw object used internally
+  by `carnation`, containing some additional elements.
+
+
 ```{r include=FALSE}
 # set up object
 data('res_dex', package='carnation')
@@ -109,14 +117,6 @@ degpatterns_list <- list(main=degpatterns_dex)
 
 ## Raw object
 
-This is a simplified object that users can build programmatically. After
-loading into carnation, this is converted into the 'native' format after some
-pre-processing and validation steps (see below).
-
-- A raw object loaded into carnation is converted internally into the native
-  form and can be saved to disk using the 'Save object' button in the app
-  header panel.
-
 The raw carnation object is a nested list with the following required elements:
 
 - `res_list`: (required) nested R list with DE results.
@@ -190,8 +190,20 @@ str(enrich_list, max.level=3)
 - `degpatterns_list`: list containing pattern analysis results. This is used in
   the gene patterns module to display plots.
 
+```{r include=FALSE}
+# strip ggplot list elements from degpatterns objects
+# to clean up str() output
+degpatterns_list <- lapply(degpatterns_list, function(x){
+                      x$plot <- NULL
+                      x$benchmarking <- NULL
+                      x$benchmarking_curve <- NULL
+                      x
+                    })
+
+```
+
 ```{r}
-str(degpatterns_list, max.level=2)
+str(degpatterns_list, max.level=2, give.attr=FALSE)
 ```
 
 *Notes:*
@@ -257,8 +269,10 @@ str(validated_obj, max.level=2)
 Carnation internally uses a 'native' form of the above raw object,
 pre-processed to make it easier to handle within the app context and containing
 some additional elements. A raw object loaded into the app is automatically
-converted into the native form. A native object can also be generated
-beforehand by running `make_final_object()`:
+converted into the native form and can be saved to disk using the 'Save object'
+button in the app header panel.
+
+A native object can also be generated beforehand by running `make_final_object()`:
 
 ```{r}
 native_obj <- carnation::make_final_object(validated_obj)
