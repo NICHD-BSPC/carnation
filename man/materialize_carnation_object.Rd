@@ -26,7 +26,7 @@ carnation object, including DESeqDataSet creation from raw count matrices,
 variance-stabilized counts, and GeneTonic conversions.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Minimal example with DE results and counts
 library(DESeq2)
 

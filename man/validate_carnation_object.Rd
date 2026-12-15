@@ -94,7 +94,7 @@ edgeR, limma), ensures gene and symbol columns exist
 If validation fails, the function will stop with an informative error message.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Minimal example with DE results and counts
 library(DESeq2)
 

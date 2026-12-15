@@ -36,7 +36,7 @@ server returns reactive with selected genes for scratchpad updates
 Module UI & server to generate pattern plots.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(shiny)
 library(DESeq2)
 

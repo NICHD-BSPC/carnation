@@ -30,7 +30,7 @@ Server invisibly returns NULL (used for side effects).
 UI & server for module to create volcano plot
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(shiny)
 library(DESeq2)
 
