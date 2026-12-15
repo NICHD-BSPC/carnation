@@ -64,6 +64,9 @@ jobs:
           Rscript -e "setRepositories(ind=1:5); remotes::install_github('NICHD-BSPC/carnation@r4.3', upgrade='never')"
           Rscript -e "pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)"
 
+      - name: Verify object schema article
+        run: test -s docs/articles/object-schema.html
+
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
