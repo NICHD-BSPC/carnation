@@ -178,6 +178,39 @@ test_that("get_project_name_from_path extracts project name correctly", {
   expect_equal(result, "project/test")
 })
 
+test_that("pattern validation accepts grouped results and checks explicit sample IDs", {
+  pattern <- data.frame(
+    genes = c("gene1", "gene2"),
+    value = c(1, 2),
+    sample = c("001", "001"),
+    cluster = c("early", "late")
+  )
+  sample_ids <- c("001", "002")
+
+  expect_true(is_valid_pattern_obj(pattern, sample_ids = sample_ids))
+  expect_true(is_valid_pattern_obj(list(normalized = pattern), sample_ids = sample_ids))
+
+  grouped <- data.frame(
+    genes = c("gene1", "gene2"),
+    value = c(1, 2),
+    merge = c("treated", "control"),
+    cluster = c("early", "late")
+  )
+  expect_true(is_valid_pattern_obj(grouped, sample_ids = sample_ids))
+  expect_true(is_valid_pattern_obj(list(normalized = grouped), sample_ids = sample_ids))
+
+  pattern$sample[1] <- " "
+  expect_message(
+    expect_false(is_valid_pattern_obj(pattern, sample_ids = sample_ids)),
+    "nonempty sample IDs"
+  )
+  pattern$sample[1] <- "003"
+  expect_message(
+    expect_false(is_valid_pattern_obj(pattern, sample_ids = sample_ids)),
+    "unknown sample IDs: 003"
+  )
+})
+
 test_that("validate_carnation_object validates dds references and labels", {
   dds <- create_mock_dds()
   rld <- DESeq2::varianceStabilizingTransformation(dds, blind = TRUE)

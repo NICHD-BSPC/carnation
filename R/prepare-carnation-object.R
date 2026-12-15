@@ -34,8 +34,9 @@
 #'   }
 #' @param degpatterns Optional named list of pattern analysis results. Each
 #'   element should be either a data frame or a list with \code{$normalized}
-#'   slot containing a data frame with columns: genes, value, and either cluster
-#'   or columns starting with "cutoff".
+#'   slot containing a data frame with "genes", "value", and either "cluster"
+#'   or columns starting with "cutoff". If the table contains a "sample" column,
+#'   its IDs must match samples in "dds_list".
 #' @param metadata Optional data frame with sample metadata. Required if
 #'   \code{dds_list} contains count matrices instead of DESeqDataSet objects.
 #'   First column should be sample names matching column names in count matrices.
@@ -516,10 +517,11 @@ validate_carnation_object <- function(res_list,
 
     .validate_named_input(degpatterns, "degpatterns")
 
+    sample_ids <- .pattern_sample_ids(validated_dds_list)
     validated_degpatterns <- list()
     for (dp_name in names(degpatterns)) {
       dp_item <- degpatterns[[dp_name]]
-      if (!is_valid_pattern_obj(dp_item, require_symbol = FALSE)) {
+      if (!is_valid_pattern_obj(dp_item, sample_ids = sample_ids)) {
         stop("Pattern analysis object '", dp_name, "' failed validation")
       }
 

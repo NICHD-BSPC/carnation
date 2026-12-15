@@ -4,7 +4,7 @@
 \alias{is_valid_pattern_obj}
 \title{Validate Pattern Analysis Object Schema}
 \usage{
-is_valid_pattern_obj(pattern_obj, require_symbol = FALSE)
+is_valid_pattern_obj(pattern_obj, require_symbol = FALSE, sample_ids = NULL)
 }
 \arguments{
 \item{pattern_obj}{A single pattern analysis element. Must be either a
@@ -12,6 +12,10 @@ is_valid_pattern_obj(pattern_obj, require_symbol = FALSE)
 
 \item{require_symbol}{Logical, if \code{TRUE} require a \code{symbol} column in the
 analysis table.}
+
+\item{sample_ids}{Optional vector of sample IDs available in the Carnation
+object. If the pattern table includes a \code{sample} column, its IDs must be
+nonempty and must appear in \code{sample_ids} when that argument is supplied.}
 }
 \value{
 Returns \code{TRUE} when validation succeeds, otherwise returns \code{FALSE}

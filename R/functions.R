@@ -724,6 +724,9 @@ get_y_init <- function(df, y_delta, pseudocount){
 #' `data.frame` or a list containing a `normalized` `data.frame`.
 #' @param require_symbol Logical, if `TRUE` require a `symbol` column in the
 #' analysis table.
+#' @param sample_ids Optional vector of sample IDs available in the Carnation
+#' object. If the pattern table includes a `sample` column, its IDs must be
+#' nonempty and must appear in `sample_ids` when that argument is supplied.
 #'
 #' @return Returns `TRUE` when validation succeeds, otherwise returns `FALSE`
 #' after emitting a message describing the issue.
@@ -734,7 +737,7 @@ get_y_init <- function(df, y_delta, pseudocount){
 #' is_valid_pattern_obj(degpatterns_dex)
 #'
 #' @export
-is_valid_pattern_obj <- function(pattern_obj, require_symbol = FALSE){
+is_valid_pattern_obj <- function(pattern_obj, require_symbol = FALSE, sample_ids = NULL){
   if(is.null(pattern_obj)){
     message('"pattern_obj" cannot be NULL')
     return(FALSE)
@@ -765,6 +768,25 @@ is_valid_pattern_obj <- function(pattern_obj, require_symbol = FALSE){
     return(FALSE)
   }
 
+  if("sample" %in% names(df)){
+    samples <- df[["sample"]]
+    if(sum(names(df) == "sample", na.rm = TRUE) != 1L || !is.atomic(samples) ||
+       !is.null(dim(samples)) || length(samples) == 0L ||
+       anyNA(samples) || any(!nzchar(trimws(as.character(samples))))){
+      message('"pattern_obj" must contain one "sample" column with nonempty sample IDs')
+      return(FALSE)
+    }
+
+    if(!is.null(sample_ids)){
+      unknown_samples <- setdiff(as.character(samples), as.character(sample_ids))
+      if(length(unknown_samples) > 0L){
+        message('"pattern_obj" contains unknown sample IDs: ',
+                paste(unknown_samples, collapse = ", "))
+        return(FALSE)
+      }
+    }
+  }
+
   # Pattern module expects at least one clustering column.
   cluster_cols <- c("cluster", grep("^cutoff", colnames(df), value = TRUE))
   if(!any(cluster_cols %in% colnames(df))){
@@ -776,6 +798,14 @@ is_valid_pattern_obj <- function(pattern_obj, require_symbol = FALSE){
   }
 
   TRUE
+}
+
+.pattern_sample_ids <- function(dds_list){
+  sample_ids <- lapply(dds_list, function(dds){
+    if(inherits(dds, "DESeqDataSet")) colnames(dds)
+    else colnames(dds)[-1L]
+  })
+  unique(as.character(unlist(sample_ids, use.names = FALSE)))
 }
 
 # check res for supported columns
