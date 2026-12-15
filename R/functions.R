@@ -2710,7 +2710,7 @@ get_degplot <- function(obj, time, color=NULL,
       counts <- cluster.sizes
 
       table <- inner_join(table,
-                 data.frame(cluster = as.integer(names(counts)),
+                 data.frame(cluster = table$cluster[match(names(counts), as.character(table$cluster))],
                             title = paste0(prefix_title,
                                            names(counts),
                                            " (n = " ,
