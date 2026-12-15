@@ -1,0 +1,341 @@
+---
+title: "Carnation object schema"
+description: "The structure of an object supplied to Carnation as an RDS file."
+output:
+ html_document:
+   toc: true
+   toc_float: true
+   toc_depth: 3
+---
+
+In this article, we describe the structure of objects compatible with `carnation`
+and discuss some associated details and requirements.
+
+`carnation` supports two forms of nested list objects: a raw and a native form.
+
+```{r include=FALSE}
+# set up object
+data('res_dex', package='carnation')
+data('eres_dex', package='carnation')
+
+data('airway', package='airway')
+
+library(DESeq2)
+mat <- SummarizedExperiment::assay(airway)
+colData <- SummarizedExperiment::colData(airway)
+dds <- DESeqDataSetFromMatrix(mat, colData=colData, design=~1)
+
+# make objects for examples
+
+# res_list
+res_list <- list(
+  mutant_vs_wt=list(
+     res=res_dex,
+     dds='main',
+     label='mutant vs wild-type'
+  ),
+  mutant_vs_wt_lfc2=list(
+     res=res_dex,
+     dds='main',
+     label='mutant vs wild-type, log2FoldChange > 2'
+  ),
+  mutant_vs_wt_nooutlier=list(
+     res=res_dex,
+     dds='main_nooutlier',
+     label='mutant vs wild-type'
+  )
+)
+
+# dds_list
+dds_list <- list(
+  main=dds,
+  main_nooutlier=dds
+)
+
+# rld_list
+rld_list <- lapply(dds_list, function(x)
+              varianceStabilizingTransformation(x, blind=TRUE)
+            )
+
+# enrich_list
+enrich_list <- list(
+  mutant_vs_wt=list(
+    up=list(
+      BP=eres_dex,
+      CC=eres_dex
+    ),
+    down=list(
+      BP=eres_dex,
+      CC=eres_dex
+    )
+  ),
+  mutant_vs_wt_nooutlier=list(
+    changed=list(
+      BP=eres_dex,
+      CC=eres_dex
+    )
+  ),
+  mutant_vs_wt_cluster2=list(
+    res="mutant_vs_wt",
+    up=list(
+      BP=eres_dex,
+      CC=eres_dex
+    )
+  )
+)
+
+# build degPatterns object
+de_genes <- rownames(res_dex)[res_dex$padj < 0.01 &
+                              abs(res_dex$log2FoldChange) >= 1 &
+                              !is.na(res_dex$padj)]
+
+ma.i <- mat[rownames(mat) %in% de_genes,]
+
+# remove any genes with 0 variance
+ma.i <- ma.i[rowVars(ma.i) != 0, ]
+
+
+degpatterns_dex <- DEGreport::degPatterns(
+                     ma.i,
+                     colData,
+                     time='cell',
+                     col='dex',
+                     reduce=TRUE,
+                     plot=FALSE
+                   )
+
+degpatterns_list <- list(main=degpatterns_dex)
+```
+
+## Raw object
+
+This is a simplified object that users can build programmatically. After
+loading into carnation, this is converted into the 'native' format after some
+pre-processing and validation steps (see below).
+
+- A raw object loaded into carnation is converted internally into the native
+  form and can be saved to disk using the 'Save object' button in the app
+  header panel.
+
+The raw carnation object is a nested list with the following required elements:
+
+- `res_list`: (required) nested R list with DE results.
+- `dds_list`: (required) list of `DESeqDataSet` objects with counts.
+
+Both the above are used for showing differential expression tables and plots.
+
+Below we show an example `res_list` object with 3 DE results and the associated
+`dds_list` object with 2 counts matrices. For this and subsequent examples,
+details are shown using output from the R function `str()`.
+
+```{r}
+str(res_list, max.level=2)
+```
+
+```{r}
+str(dds_list, max.level=2)
+```
+
+*Notes:*
+
+- Each element of the res_list object is a list with three elements: `res`, `dds`, `label`.
+
+  - `res` can be a `DESeqResults` object (output by `r BiocStyle::Biocpkg('DESeq2')`)
+    or an R `data.frame` with results from `r BiocStyle::Biocpkg('DESeq2')`,
+    `r BiocStyle::Biocpkg('edgeR')`, or `r BiocStyle::Biocpkg('limma')`.
+  - `dds` is a string that maps to `dds_list` names to associate the DE result
+    with a counts matrix. This allows multiple contrasts to share the same
+    DESeqDataSet object without duplicating data.
+  - `label` is a human-readable label of the DE result.
+
+The raw carnation object can also have the following optional elements:
+
+- `enrich_list`: nested list containing functional enrichment (FE) results, with
+  'comparison', 'effect/direction' and 'ontology' layers. These are used
+  in the functional enrichment module to generate tables and plots.
+
+```{r}
+str(enrich_list, max.level=3)
+```
+
+*Notes:*
+
+- FE results stored in the 'leaf' ontology layer (e.g. 'BP', 'CC' above) can be
+  `enrichResult` or `gseaResult` objects from `r BiocStyle::Biocpkg('clusterProfiler')`
+  or plain R `data.frame` objects containing the corresponding results table.
+
+- The names of the 'direction' or 'ontology' levels can be arbitrary strings.
+
+- Names of `enrich_list` can map directly to `res_list` names.
+  Otherwise, the FE result must have a special 'res' key that maps to `res_list`
+  names. This functionality allows many-to-one mappings of FE to DE
+  results.
+
+  - For instance, let's say multiple FE results are derived from a single
+    DE result 'comparison_A', e.g. from multiple co-expressed gene clusters
+    'clusterX', 'clusterY' or from different signficance thresholds, e.g.
+    log2foldChange > 1 or 0.
+
+  - In this situation, FE results corresponding to each such gene set can be named
+    accordingly, e.g. 'comparison_A_clusterX' or 'comparison_A_lfc1', etc, and the
+    'res' key for these should be set to 'comparison_A'. As a consequence,
+    fold-changes from 'comparison_A' will be used in FE plots for each of
+    the associated FE results.
+
+  - In the above example, *mutant_vs_wt_cluster2* and *mutant_vs_wt* FE results
+    both come from the comparison 'mutant_vs_wt'. So we set 'res'
+    = 'mutant_vs_wt', and thereby link both these FE results to the same DE
+    comparison (*'mutant_vs_wt*').
+
+- `degpatterns_list`: list containing pattern analysis results. This is used in
+  the gene patterns module to display plots.
+
+```{r}
+str(degpatterns_list, max.level=2)
+```
+
+*Notes:*
+
+- Elements of the degpatterns_list object can be output from
+  `degPatterns()` in `r BiocStyle::Biocpkg('DEGreport')` (as above) or plain R
+  `data.frame` objects with normalized counts and a *'cluster'* column to group
+  genes. Here is a minimal example of such a `data.frame`:
+
+- Elements of `degpatterns_list` can be output from `degPatterns()` in
+  `r BiocStyle::Biocpkg('DEGreport')` or plain R data frames with gene symbols
+  in 'genes', normalized counts in 'value' and a 'cluster' column or column names
+  with 'cutoff' as a prefix. If the table includes a 'sample' column, its
+  IDs must match sample IDs in `dds_list`. In the grouped example below, 'value'
+  supplies the y-axis and 'cell' and 'dex' are available for the x-axis and color.
+
+```{r}
+min_cols <- c('genes', 'merge', 'value', 'cell', 'dex', 'cluster')
+head(degpatterns_list[[1]]$normalized[, min_cols])
+```
+
+- `rld_list`: (optional) list containing normalized counts. This is used for
+  some gene plots (when normalization is set to "vst"), PCA plots, and
+  heatmaps.
+
+```{r}
+str(rld_list, max.level=2)
+```
+
+*Notes:*
+
+- `rld_list` names must directly match `dds_list`
+- If not specified, carnation internally generates rld_list directly from
+  `dds_list` using `DESeq2::varianceStabilizingTransformation(..., blind=TRUE)`
+- Users can also supply normalized counts from an alternate source. For
+  example, `rld_list` can contain normalized counts from *salmon*, while `dds_list`
+  can contain counts from `featureCounts`. Then, users can compare the effect
+  of count estimation methods in the gene plot by switching the normalization
+  input from 'library-size' to 'vst' (Note that, these alternate sources will
+  be still labeled "vst" in the "normalization" dropdown menu).
+
+A full raw object can be built from the pieces described above using
+`validate_carnation_object()`:
+
+```{r message=FALSE}
+validated_obj <- carnation::validate_carnation_object(
+  res_list=res_list, # required
+  dds_list=dds_list, # required
+  rld_list=rld_list, #optional
+  enrich_list=enrich_list, # optional
+  degpatterns=degpatterns_list # optional
+)
+```
+
+And this is what it looks like:
+
+```{r}
+str(validated_obj, max.level=2)
+```
+
+## Native object
+
+Carnation internally uses a 'native' form of the above raw object,
+pre-processed to make it easier to handle within the app context and containing
+some additional elements. A raw object loaded into the app is automatically
+converted into the native form. A native object can also be generated
+beforehand by running `make_final_object()`:
+
+```{r}
+native_obj <- carnation::make_final_object(validated_obj)
+```
+
+This is what the `native_obj` looks like:
+
+```{r}
+str(native_obj, max.level=2)
+```
+
+The native carnation object contains the following elements:
+
+- `res`: list of DE results ('res' elements of raw `res_list`)
+- `labels`: list of strings with DE results labels ('label' elements of raw `res_list`)
+- `dds_mapping`: list mapping DE results to dds_list objects ('dds' elements of raw `res_list`)
+
+*Notes:*
+
+- The above three objects are the result of effectively 'unrolling' the raw
+  res_list. Below we show the raw res_list from the example above and its
+  corresponding native object components:
+
+  *Raw object:*
+
+  ```{r}
+  str(res_list, max.level=2)
+  ```
+
+  *Native object:*
+
+
+  ```{r}
+  str(native_obj$res, max.level=1)
+  ```
+
+  ```{r}
+  str(native_obj$labels, max.level=2)
+  ```
+
+  ```{r}
+  str(native_obj$dds_mapping, max.level=2)
+  ```
+
+- `dds`: identical to raw `dds_list`
+- `rld`: identical to raw `rld_list`
+- `enrich`: identical to raw `enrich_list`
+- `genetonic`: 3 level nested list mirroring the `enrich_list` structure with
+  the following primary differences:
+
+  - The 'ontology' level contains objects for `r BiocStyle::Biocpkg('GeneTonic')`
+    instead of FE objects from `r BiocStyle::Biocpkg('clusterProfiler')`
+    (`enrichResult`/`gseaResult`) or `data.frame` objects.
+  - `enrich_to_genetonic()` converts FE objects from
+    `r BiocStyle::Biocpkg('clusterProfiler')` to objects for `r BiocStyle::Biocpkg('GeneTonic')`.
+
+  - Conversion requires a matching DE result for each FE result. Carnation
+    matches `enrich_list` names to `res_list` names or uses the 'res' key.
+    The 'res' key is not saved in the `genetonic` list.
+
+- `degpatterns`: identical to raw `degpatterns_list`
+- `all_dds`: `DESeqDataSet` object containing the 'full' counts matrix. This is
+  a single object not a list.
+
+  - If `dds` contains only 1 object, that is copied to `all_dds`
+  - If `dds` contains counts subsets, carnation attempts to combine them to
+    generate a full matrix, by keeping common features (rows) and joining
+    columns (effectively an inner-join operation).
+  - If combining counts subsets is not successful, `all_dds` is `NULL`.
+
+- `all_rld`: `DESeqTransform` object obtained by running
+  `DESeq2::varianceStabilizingTransformation(all_dds, blind=TRUE)`.
+
+  - If `all_dds` is `NULL`, `all_rld` is also `NULL`.
+
+## sessionInfo
+
+```{r}
+sessionInfo()
+```
