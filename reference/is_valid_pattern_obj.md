@@ -6,7 +6,7 @@ the pattern analysis module.
 ## Usage
 
 ``` r
-is_valid_pattern_obj(pattern_obj, require_symbol = FALSE)
+is_valid_pattern_obj(pattern_obj, require_symbol = FALSE, sample_ids = NULL)
 ```
 
 ## Arguments
@@ -19,6 +19,12 @@ is_valid_pattern_obj(pattern_obj, require_symbol = FALSE)
 - require_symbol:
 
   Logical, if `TRUE` require a `symbol` column in the analysis table.
+
+- sample_ids:
+
+  Optional vector of sample IDs available in the Carnation object. If
+  the pattern table includes a `sample` column, its IDs must be nonempty
+  and must appear in `sample_ids` when that argument is supplied.
 
 ## Value
 

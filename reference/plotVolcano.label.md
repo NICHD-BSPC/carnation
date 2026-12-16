@@ -91,5 +91,5 @@ res <- data.frame(
        )
 
 plotVolcano.label(res, lab.genes = c("gene1", "gene2"))
-#> Error in plotVolcano.label(res, lab.genes = c("gene1", "gene2")): could not find function "plotVolcano.label"
+
 ```

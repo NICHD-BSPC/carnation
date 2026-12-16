@@ -9,7 +9,7 @@ computational and experimental biologists, `carnation` unifies three
 facets of differential expression analysis, functional enrichment, and
 pattern analysis making data exploration intuitive and accessible, while
 also providing a platform to manage multiple datasets either locally or
-on a server to share with collaborators (package version: 1.1.1).
+on a server to share with collaborators (package version: 1.3.1).
 
 Now, we will use the `airway` dataset to explore some of `carnation's`
 functionality.
@@ -782,7 +782,7 @@ analysis methods, e.g.
 `#> [8] base     `\
 `#> `\
 `#> other attached packages:`\
-`#>  [1] carnation_1.1.1             org.Hs.eg.db_3.20.0        `\
+`#>  [1] carnation_1.3.1             org.Hs.eg.db_3.20.0        `\
 `#>  [3] AnnotationDbi_1.68.0        GeneTonic_3.0.0            `\
 `#>  [5] dplyr_1.2.1                 DESeq2_1.46.0              `\
 `#>  [7] airway_1.26.0               SummarizedExperiment_1.36.0`\
@@ -793,107 +793,69 @@ analysis methods, e.g.
 `#> [17] BiocStyle_2.34.0           `\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
-`#>   [1] fs_2.1.0                    bitops_1.1-0               `\
-`#>   [3] enrichplot_1.26.1           webshot_0.5.5              `\
-`#>   [5] httr_1.4.9                  RColorBrewer_1.1-3         `\
-`#>   [7] doParallel_1.0.17           dynamicTreeCut_1.63-1      `\
-`#>   [9] backports_1.5.1             tippy_0.1.0                `\
-`#>  [11] tools_4.4.3                 R6_2.6.1                   `\
-`#>  [13] DT_0.34.0                   lazyeval_0.2.3             `\
-`#>  [15] mgcv_1.9-4                  GetoptLong_1.1.1           `\
-`#>  [17] withr_3.0.3                 prettyunits_1.2.0          `\
-`#>  [19] gridExtra_2.3.1             cli_3.6.6                  `\
-`#>  [21] textshaping_1.1.0           logging_0.10-111           `\
-`#>  [23] TSP_1.3.0                   sass_0.5.0                 `\
-`#>  [25] topGO_2.58.0                bs4Dash_2.3.5              `\
-`#>  [27] S7_1.0.0                    askpass_1.2.1              `\
-`#>  [29] ggridges_0.5.7              goseq_1.58.0               `\
-`#>  [31] pkgdown_2.2.1               Rsamtools_2.22.0           `\
-`#>  [33] systemfonts_1.3.4           yulab.utils_0.2.6          `\
-`#>  [35] gson_0.2.2                  txdbmaker_1.2.0            `\
-`#>  [37] DOSE_4.0.0                  R.utils_2.13.0             `\
-`#>  [39] limma_3.62.1                RSQLite_3.53.3             `\
-`#>  [41] visNetwork_2.1.4            generics_0.1.4             `\
-`#>  [43] gridGraphics_0.5-1          shape_1.4.6.1              `\
-`#>  [45] BiocIO_1.16.0               dendextend_1.19.1          `\
-`#>  [47] GO.db_3.20.0                Matrix_1.7-6               `\
-`#>  [49] abind_1.4-8                 R.methodsS3_1.8.2          `\
-`#>  [51] lifecycle_1.0.5             edgeR_4.4.0                `\
-`#>  [53] yaml_2.3.12                 qvalue_2.38.0              `\
-`#>  [55] SparseArray_1.6.0           BiocFileCache_2.14.0       `\
-`#>  [57] grid_4.4.3                  blob_1.3.0                 `\
-`#>  [59] promises_1.5.0              crayon_1.5.3               `\
-`#>  [61] miniUI_0.1.2                ggtangle_0.1.4             `\
-`#>  [63] lattice_0.23-1              billboarder_0.5.2          `\
-`#>  [65] ComplexUpset_1.3.3          cowplot_1.2.0              `\
-`#>  [67] GenomicFeatures_1.58.0      KEGGREST_1.46.0            `\
-`#>  [69] pillar_1.11.1               knitr_1.52                 `\
-`#>  [71] ComplexHeatmap_2.22.0       fgsea_1.32.2               `\
-`#>  [73] rjson_0.2.23                codetools_0.2-20           `\
-`#>  [75] fastmatch_1.1-8             glue_1.8.1                 `\
-`#>  [77] ggfun_0.2.2                 data.table_1.18.6.1        `\
-`#>  [79] vctrs_0.7.3                 png_0.1-9                  `\
-`#>  [81] treeio_1.30.0               gtable_0.3.6               `\
-`#>  [83] assertthat_0.2.1            cachem_1.1.0               `\
-`#>  [85] xfun_0.61                   S4Arrays_1.6.0             `\
-`#>  [87] mime_0.13                   ConsensusClusterPlus_1.70.0`\
-`#>  [89] seriation_1.5.8             shinythemes_1.2.0          `\
-`#>  [91] iterators_1.0.14            statmod_1.5.2              `\
-`#>  [93] nlme_3.1-170                ggtree_3.14.0              `\
-`#>  [95] bit64_4.8.6                 progress_1.2.3             `\
-`#>  [97] filelock_1.0.3              rprojroot_2.1.1            `\
-`#>  [99] bslib_0.12.0                otel_0.2.0                 `\
-`#> [101] colorspace_2.1-3            DBI_1.3.0                  `\
-`#> [103] mnormt_2.1.1                tidyselect_1.2.1           `\
-`#> [105] bit_4.6.0                   compiler_4.4.3             `\
-`#> [107] curl_8.2.0                  httr2_1.3.0                `\
-`#> [109] graph_1.84.0                BiasedUrn_2.0.12           `\
-`#> [111] SparseM_1.84-2              expm_1.0-0                 `\
-`#> [113] xml2_1.6.0                  ggdendro_0.2.0             `\
-`#> [115] desc_1.4.3                  DelayedArray_0.32.0        `\
-`#> [117] plotly_4.12.1               scrypt_0.1.6               `\
-`#> [119] colourpicker_1.3.0          bookdown_0.47              `\
-`#> [121] rtracklayer_1.66.0          scales_1.4.0               `\
-`#> [123] psych_2.6.9                 mosdef_1.2.0               `\
-`#> [125] rappdirs_0.3.4              stringr_1.6.0              `\
-`#> [127] digest_0.6.39               shinyBS_0.65.0             `\
-`#> [129] rmarkdown_2.32              ca_0.72                    `\
-`#> [131] XVector_0.46.0              htmltools_0.5.9            `\
-`#> [133] pkgconfig_2.0.3             learnr_0.11.6              `\
-`#> [135] dbplyr_2.6.0                fastmap_1.2.0              `\
-`#> [137] rlang_1.3.0                 GlobalOptions_0.1.4        `\
-`#> [139] htmlwidgets_1.6.4           UCSC.utils_1.2.0           `\
-`#> [141] shiny_1.14.0                shinymanager_1.2.0         `\
-`#> [143] farver_2.1.2                jquerylib_0.1.4            `\
-`#> [145] jsonlite_2.0.0              BiocParallel_1.40.0        `\
-`#> [147] GOSemSim_2.32.0             R.oo_1.27.1                `\
-`#> [149] RCurl_1.98-1.19             magrittr_2.0.5             `\
-`#> [151] GenomeInfoDbData_1.2.13     ggplotify_0.1.4            `\
-`#> [153] patchwork_1.3.2             Rcpp_1.1.2                 `\
-`#> [155] reticulate_1.47.0           ape_5.8-1                  `\
-`#> [157] shinycssloaders_1.1.0       viridis_0.6.5              `\
-`#> [159] stringi_1.8.9               rintrojs_0.3.4             `\
-`#> [161] zlibbioc_1.52.0             MASS_7.3-66                `\
-`#> [163] DEGreport_1.42.0            plyr_1.8.9                 `\
-`#> [165] parallel_4.4.3              ggrepel_0.9.8              `\
-`#> [167] Biostrings_2.74.0           splines_4.4.3              `\
-`#> [169] hms_1.1.4                   geneLenDataBase_1.42.0     `\
-`#> [171] circlize_0.4.18             locfit_1.5-9.12            `\
-`#> [173] igraph_2.3.4                reshape2_1.4.5             `\
-`#> [175] biomaRt_2.62.0              XML_3.99-0.25              `\
-`#> [177] evaluate_1.0.5              BiocManager_1.30.27        `\
-`#> [179] foreach_1.5.2               tweenr_2.0.3               `\
-`#> [181] httpuv_1.6.17               backbone_2.1.5             `\
-`#> [183] openssl_2.6.0               tidyr_1.3.2                `\
-`#> [185] purrr_1.2.2                 polyclip_1.10-7            `\
-`#> [187] reshape_0.8.10              heatmaply_1.6.0            `\
-`#> [189] clue_0.3-68                 ggplot2_3.5.2              `\
-`#> [191] ggforce_0.5.0               broom_1.0.13               `\
-`#> [193] xtable_1.8-8                restfulr_0.0.16            `\
-`#> [195] tidytree_0.4.9              later_1.4.8                `\
-`#> [197] viridisLite_0.4.3           ragg_1.5.2                 `\
-`#> [199] tibble_3.3.1                clusterProfiler_4.14.0     `\
-`#> [201] aplot_0.3.2                 registry_0.5-1             `\
-`#> [203] memoise_2.0.1               GenomicAlignments_1.42.0   `\
-`#> [205] cluster_2.1.8.3             sortable_0.5.0             `\
-`#> [207] shinyWidgets_0.9.1          shinyAce_0.4.4`
+`#>   [1] fs_2.1.0                 bitops_1.1-0             enrichplot_1.26.1       `\
+`#>   [4] webshot_0.5.5            httr_1.4.9               RColorBrewer_1.1-3      `\
+`#>   [7] doParallel_1.0.17        dynamicTreeCut_1.63-1    tippy_0.1.0             `\
+`#>  [10] tools_4.4.3              R6_2.6.1                 DT_0.34.0               `\
+`#>  [13] lazyeval_0.2.3           mgcv_1.9-4               GetoptLong_1.1.1        `\
+`#>  [16] withr_3.0.3              prettyunits_1.2.0        gridExtra_2.3.1         `\
+`#>  [19] cli_3.6.6                textshaping_1.1.0        TSP_1.3.0               `\
+`#>  [22] sass_0.5.0               topGO_2.58.0             bs4Dash_2.3.5           `\
+`#>  [25] S7_1.0.1                 askpass_1.2.1            ggridges_0.5.7          `\
+`#>  [28] goseq_1.58.0             pkgdown_2.2.1            Rsamtools_2.22.0        `\
+`#>  [31] systemfonts_1.3.6        yulab.utils_0.2.7        gson_0.2.2              `\
+`#>  [34] txdbmaker_1.2.0          DOSE_4.0.0               R.utils_2.13.0          `\
+`#>  [37] RSQLite_3.54.1           visNetwork_2.1.4         generics_0.1.4          `\
+`#>  [40] gridGraphics_0.5-1       shape_1.4.6.1            BiocIO_1.16.0           `\
+`#>  [43] dendextend_1.19.1        GO.db_3.20.0             Matrix_1.7-6            `\
+`#>  [46] abind_1.4-8              R.methodsS3_1.8.2        lifecycle_1.0.5         `\
+`#>  [49] yaml_2.3.12              qvalue_2.38.0            SparseArray_1.6.0       `\
+`#>  [52] BiocFileCache_2.14.0     grid_4.4.3               blob_1.3.0              `\
+`#>  [55] promises_1.5.0           crayon_1.5.3             miniUI_0.1.2            `\
+`#>  [58] ggtangle_0.1.6           lattice_0.23-1           billboarder_0.6.0       `\
+`#>  [61] ComplexUpset_1.3.3       cowplot_1.2.0            GenomicFeatures_1.58.0  `\
+`#>  [64] KEGGREST_1.46.0          pillar_1.11.1            knitr_1.52              `\
+`#>  [67] ComplexHeatmap_2.22.0    fgsea_1.32.2             rjson_0.2.23            `\
+`#>  [70] codetools_0.2-20         fastmatch_1.1-8          glue_1.8.1              `\
+`#>  [73] ggfun_0.2.3              data.table_1.18.6.1      vctrs_0.7.3             `\
+`#>  [76] png_0.1-9                treeio_1.30.0            gtable_0.3.6            `\
+`#>  [79] assertthat_0.2.1         cachem_1.1.0             xfun_0.61               `\
+`#>  [82] S4Arrays_1.6.0           mime_0.13                seriation_1.5.8         `\
+`#>  [85] shinythemes_1.2.0        iterators_1.0.14         nlme_3.1-170            `\
+`#>  [88] ggtree_3.14.0            bit64_4.8.6              progress_1.2.3          `\
+`#>  [91] filelock_1.0.3           rprojroot_2.1.1          bslib_0.12.0            `\
+`#>  [94] otel_0.2.0               colorspace_2.1-3         DBI_1.4.0               `\
+`#>  [97] tidyselect_1.2.1         bit_4.6.0                compiler_4.4.3          `\
+`#> [100] curl_8.3.0               httr2_1.3.0              graph_1.84.0            `\
+`#> [103] BiasedUrn_2.0.12         SparseM_1.84-2           expm_1.0-0              `\
+`#> [106] xml2_1.6.0               desc_1.4.3               DelayedArray_0.32.0     `\
+`#> [109] plotly_4.12.1            scrypt_0.1.6             colourpicker_1.3.0      `\
+`#> [112] bookdown_0.47            rtracklayer_1.66.0       scales_1.4.0            `\
+`#> [115] mosdef_1.2.0             rappdirs_0.3.4           stringr_1.6.0           `\
+`#> [118] digest_0.6.39            shinyBS_0.65.0           rmarkdown_2.32          `\
+`#> [121] ca_0.72                  XVector_0.46.0           htmltools_0.5.9         `\
+`#> [124] pkgconfig_2.0.3          learnr_0.11.6            dbplyr_2.6.0            `\
+`#> [127] fastmap_1.2.0            rlang_1.3.0              GlobalOptions_0.1.4     `\
+`#> [130] htmlwidgets_1.6.4        UCSC.utils_1.2.0         shiny_1.14.0            `\
+`#> [133] shinymanager_1.2.0       farver_2.1.2             jquerylib_0.1.4         `\
+`#> [136] jsonlite_2.0.0           BiocParallel_1.40.0      GOSemSim_2.32.0         `\
+`#> [139] R.oo_1.27.1              RCurl_1.98-1.19          magrittr_2.0.5          `\
+`#> [142] GenomeInfoDbData_1.2.13  ggplotify_0.1.4          patchwork_1.3.2         `\
+`#> [145] Rcpp_1.1.2               reticulate_1.47.0        ape_5.8-1               `\
+`#> [148] shinycssloaders_1.1.0    viridis_0.6.5            stringi_1.8.9           `\
+`#> [151] rintrojs_0.3.4           zlibbioc_1.52.0          MASS_7.3-66             `\
+`#> [154] plyr_1.8.9               parallel_4.4.3           ggrepel_0.9.8           `\
+`#> [157] Biostrings_2.74.0        splines_4.4.3            hms_1.1.4               `\
+`#> [160] geneLenDataBase_1.42.0   circlize_0.4.18          locfit_1.5-9.12         `\
+`#> [163] igraph_2.3.4             reshape2_1.4.5           biomaRt_2.62.0          `\
+`#> [166] XML_3.99-0.25            evaluate_1.0.5           BiocManager_1.30.27     `\
+`#> [169] foreach_1.5.2            tweenr_2.0.3             httpuv_1.6.17           `\
+`#> [172] backbone_2.1.5           openssl_2.6.0            tidyr_1.3.2             `\
+`#> [175] purrr_1.2.2              polyclip_1.10-7          heatmaply_1.6.0         `\
+`#> [178] clue_0.3-68              ggplot2_3.5.2            ggforce_0.5.0           `\
+`#> [181] xtable_1.8-8             restfulr_0.0.16          tidytree_0.5.0          `\
+`#> [184] later_1.4.8              viridisLite_0.4.3        ragg_1.5.2              `\
+`#> [187] tibble_3.3.1             clusterProfiler_4.14.0   aplot_0.3.2             `\
+`#> [190] registry_0.5-1           memoise_2.0.1            GenomicAlignments_1.42.0`\
+`#> [193] cluster_2.1.8.3          sortable_0.5.0           shinyWidgets_0.9.1      `\
+`#> [196] shinyAce_0.4.4`

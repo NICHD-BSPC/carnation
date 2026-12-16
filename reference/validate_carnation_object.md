@@ -72,8 +72,9 @@ validate_carnation_object(
 
   Optional named list of pattern analysis results. Each element should
   be either a data frame or a list with `$normalized` slot containing a
-  data frame with columns: genes, value, and either cluster or columns
-  starting with "cutoff".
+  data frame with "genes", "value", and either "cluster" or columns
+  starting with "cutoff". If the table contains a "sample" column, its
+  IDs must match samples in "dds_list".
 
 - metadata:
 
