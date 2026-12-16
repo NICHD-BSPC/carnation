@@ -25,7 +25,7 @@ Server invisibly returns NULL (used for side effects).
 Module UI & server for download buttons.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(shiny)
 library(ggplot2)
 

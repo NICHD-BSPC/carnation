@@ -911,7 +911,8 @@ loadDataServer <- function(id, username, config, rds=NULL){
               span('Supported formats:'),
               tags$ul(
                 tags$li('RDS files containing a degPatterns-like object (data.frame or list with "normalized" data.frame).'),
-                tags$li('Tab-delimited text files (TSV) containing pattern analysis table columns.')
+                tags$li('Tab-delimited text files (TSV) containing pattern analysis table columns.'),
+                tags$li('If the table includes a sample column, its IDs must match the counts data.')
               ),
               style='font-style: italic;'
             ),
@@ -1027,6 +1028,7 @@ loadDataServer <- function(id, username, config, rds=NULL){
           )
         }
 
+        sample_ids <- .pattern_sample_ids(new_obj$dds_list)
         for(i in seq_len(ndp)){
           dp_id <- input[[ paste0('dp_id', i) ]]
           f <- input$dp_file$datapath[i]
@@ -1035,7 +1037,10 @@ loadDataServer <- function(id, username, config, rds=NULL){
           if(ext == 'rds'){
             dp_obj <- readRDS(f)
           } else if(ext %in% c('tsv', 'txt')){
-            dp_obj <- read.table(f, sep='\t', header=TRUE)
+            header <- names(read.table(f, sep='\t', header=TRUE, nrows=0L))
+            col_classes <- if('sample' %in% header) c(sample='character') else NA
+            dp_obj <- read.table(f, sep='\t', header=TRUE,
+                                 colClasses=col_classes)
           } else {
             showNotification(
               paste0('Unsupported pattern analysis file type: "', ext, '". Use .rds, .tsv or .txt'),
@@ -1047,17 +1052,17 @@ loadDataServer <- function(id, username, config, rds=NULL){
             )
           }
 
-          is_valid <- is_valid_pattern_obj(dp_obj, require_symbol=FALSE)
-          if(!is_valid){
-            showNotification(
-              paste0('Invalid pattern analysis object: "', input$dp_file$name[i], '"'),
-              type='error'
-            )
-
-            validate(
-              need(is_valid, '')
-            )
-          }
+          is_valid <- withCallingHandlers(
+            is_valid_pattern_obj(dp_obj, sample_ids=sample_ids),
+            message=function(issue){
+              showNotification(
+                paste(input$dp_file$name[i], conditionMessage(issue), sep=': '),
+                type='error'
+              )
+              invokeRestart('muffleMessage')
+            }
+          )
+          validate(need(is_valid, ''))
 
           if(is.null(new_obj$degpatterns)){
             new_obj$degpatterns <- setNames(list(dp_obj), dp_id)

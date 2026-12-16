@@ -9,6 +9,7 @@
 ^pkgdown-requirements.yaml$
 ^docs$
 ^pkgdown$
+^vignettes/articles$
 ^\.github$
 ^run-tests\.R$
 ^application-map\.md$

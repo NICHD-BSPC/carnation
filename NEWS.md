@@ -1,5 +1,11 @@
 # carnation
 
+## 1.3.1
+
+Minor updates:
+
+- added check for 'sample' column in uploaded degpatterns tables.
+
 ## 1.1.5
 
 Updates for Bioconductor 3.24 release include the following:

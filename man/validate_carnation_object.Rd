@@ -50,8 +50,9 @@ qvalue, NES
 
 \item{degpatterns}{Optional named list of pattern analysis results. Each
 element should be either a data frame or a list with \code{$normalized}
-slot containing a data frame with columns: genes, value, and either cluster
-or columns starting with "cutoff".}
+slot containing a data frame with "genes", "value", and either "cluster"
+or columns starting with "cutoff". If the table contains a "sample" column,
+its IDs must match samples in "dds_list".}
 
 \item{metadata}{Optional data frame with sample metadata. Required if
 \code{dds_list} contains count matrices instead of DESeqDataSet objects.
@@ -94,7 +95,7 @@ edgeR, limma), ensures gene and symbol columns exist
 If validation fails, the function will stop with an informative error message.
 }
 \examples{
-\dontshow{if (interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # Minimal example with DE results and counts
 library(DESeq2)
 
